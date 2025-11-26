@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Teacher Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h1>Teacher Dashboard</h1>
+
+    <h2>My Students' Scores</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Subject</th>
+                <th>Score</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="scoresTable"></tbody>
+    </table>
+
+    <h3>Add Score</h3>
+    <form id="addScoreForm">
+        <input type="text" id="studentId" placeholder="Student ID" required>
+        <input type="text" id="subject" placeholder="Subject" required>
+        <input type="number" id="score" placeholder="Score" required>
+        <button type="submit">Add</button>
+    </form>
+
+    <h3>Edit Score</h3>
+    <form id="editScoreForm">
+        <input type="hidden" id="editScoreId">
+        <input type="text" id="editSubject" placeholder="Subject" required>
+        <input type="number" id="editScore" placeholder="Score" required>
+        <button type="submit">Save Changes</button>
+    </form>
+
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script>
+        async function loadScores(){
+            const scores = await apiGet('/teachers/scores');
+            renderScores('#scoresTable', scores, 'teacher');
+        }
+
+        // Add score
+        document.getElementById('addScoreForm').addEventListener('submit', async e=>{
+            e.preventDefault();
+            await apiPost('/teachers/scores', {
+                studentId: document.getElementById('studentId').value,
+                subject: document.getElementById('subject').value,
+                score: document.getElementById('score').value
+            });
+            loadScores();
+            e.target.reset();
+        });
+
+        // Edit score
+        function onEditScore(id, subject, score){
+            document.getElementById('editScoreId').value = id;
+            document.getElementById('editSubject').value = subject;
+            document.getElementById('editScore').value = score;
+        }
+
+        document.getElementById('editScoreForm').addEventListener('submit', async e=>{
+            e.preventDefault();
+            const id = document.getElementById('editScoreId').value;
+            await apiPut(`/teachers/scores/${id}`, {
+                subject: document.getElementById('editSubject').value,
+                score: document.getElementById('editScore').value
+            });
+            loadScores();
+            e.target.reset();
+        });
+
+        // Delete score
+        async function onDeleteScore(id){
+            if(confirm('Delete this score?')){
+                await apiDelete(`/teachers/scores/${id}`);
+                loadScores();
+            }
+        }
+
+        loadScores();
+    </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h1>Admin Dashboard</h1>
+
+    <h2>Dashboard Statistics</h2>
+    <p>Total Users: <span id="totalUsers">0</span></p>
+    <p>Average Score: <span id="avgScore">0</span></p>
+
+    <h2>Users</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Fullname</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="usersTable"></tbody>
+    </table>
+
+    <h2>Scores</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Teacher</th>
+                <th>Subject</th>
+                <th>Score</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="scoresTable"></tbody>
+    </table>
+
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script>
+        async function loadDashboard(){
+            const users = await apiGet('/admin/users');
+            const scores = await apiGet('/admin/scores');
+            renderDashboard(users.length, scores.length ? (scores.reduce((sum,s)=>sum+s.score,0)/scores.length).toFixed(2) : 0);
+        }
+
+        async function loadUsers(){
+            const users = await apiGet('/admin/users');
+            renderUsers('#usersTable', users);
+        }
+
+        async function loadScores(){
+            const scores = await apiGet('/admin/scores');
+            renderScores('#scoresTable', scores, 'admin');
+        }
+
+        async function onDeleteUser(id){
+            if(confirm('Delete this user?')){
+                await apiDelete(`/admin/users/${id}`);
+                loadUsers();
+                loadDashboard();
+            }
+        }
+
+        async function onDeleteScore(id){
+            if(confirm('Delete this score?')){
+                await apiDelete(`/admin/scores/${id}`);
+                loadScores();
+                loadDashboard();
+            }
+        }
+
+        // Load tất cả khi mở trang
+        loadDashboard();
+        loadUsers();
+        loadScores();
+    </script>
+</body>
+</html>

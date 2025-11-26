@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h1>Student Dashboard</h1>
+
+    <h2>My Scores</h2>
+    <table id="scoresTable">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Score</th>
+                <th>Teacher</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <script>
+        const token = localStorage.getItem('token');
+
+        async function loadScores(){
+            const res = await fetch('http://localhost:5000/api/students/scores', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const scores = await res.json();
+            const tbody = document.querySelector('#scoresTable tbody');
+            tbody.innerHTML = '';
+            scores.forEach(s => {
+                tbody.innerHTML += `<tr>
+                    <td>${s.subject}</td>
+                    <td>${s.score}</td>
+                    <td>${s.teacherId.fullname}</td>
+                </tr>`;
+            });
+        }
+
+        loadScores();
+    </script>
+</body>
+</html>
